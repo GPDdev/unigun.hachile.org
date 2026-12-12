@@ -1,35 +1,34 @@
 import { authenticate } from './auth.js';
 import { checkSession, clean, cookies, now, requireThat, sessionFor, sites } from './common.js';
 
-const isApp = site => site === 'tools' || site === 'events';
-
-async function authorized({ db, session, site }) {
-  if (!session) return false;
-  if (site === 'portal') return true;
-  return Boolean(await db.prepare('SELECT 1 FROM grants WHERE session_hash=? AND site=?')
-    .bind(session.hash, site).first());
-}
+import { authorized, isApp } from './access.js';
+import { simulator } from './simulator.js';
 
 async function snapshot(ctx) {
   if (!await authorized(ctx)) return { user: null };
   const { db, session, site } = ctx;
   const user = { id: session.id, name: session.name };
+  if (site === 'tjsim') return {user};
   if (isApp(site)) {
     const { results } = await db.prepare('SELECT item FROM favorites WHERE user_id=? AND site=? ORDER BY created DESC')
       .bind(user.id, site).all();
     return { user, items: results.map(r => r.item) };
   }
-  const [saved, tasks, grants, keys, devices] = await db.batch([
-    db.prepare('SELECT site,item FROM favorites WHERE user_id=? ORDER BY created DESC').bind(user.id),
+  const [saved, tasks, grants, keys, devices, counts, game] = await db.batch([
+    db.prepare("SELECT site,item FROM favorites WHERE user_id=? AND site IN ('events','tools') ORDER BY created DESC").bind(user.id),
     db.prepare('SELECT id,title,done FROM tasks WHERE user_id=? ORDER BY created DESC').bind(user.id),
     db.prepare('SELECT site FROM grants WHERE session_hash=?').bind(session.hash),
     db.prepare('SELECT created FROM passkeys WHERE user_id=? ORDER BY created').bind(user.id),
-    db.prepare('SELECT COUNT(*) AS count FROM sessions WHERE user_id=? AND expires>?').bind(user.id, now())
+    db.prepare('SELECT COUNT(*) AS count FROM sessions WHERE user_id=? AND expires>?').bind(user.id, now()),
+    db.prepare('SELECT site, COUNT(*) AS count FROM favorites WHERE user_id=? GROUP BY site').bind(user.id),
+    db.prepare('SELECT modified FROM simulator_saves WHERE user_id=?').bind(user.id)
   ]);
   return {
     user, pins: session.pins ? JSON.parse(session.pins) : null, tasks: tasks.results,
     grants: grants.results.map(row => row.site), keys: keys.results.map(row => row.created),
     sessions: devices.results[0].count,
+    counts: Object.fromEntries(counts.results.map(row => [row.site,row.count])),
+    gameUpdated: game.results[0]?.modified || null,
     ...Object.fromEntries(['events', 'tools'].map(app =>
       [app, saved.results.filter(row => row.site === app).map(row => row.item)]))
   };
@@ -38,13 +37,15 @@ async function snapshot(ctx) {
 function validBookmark(site, item) {
   if (typeof item !== 'string') return false;
   if (site === 'events') return /^[ec]:[a-zA-Z0-9_-]{1,100}$/.test(item);
+  if (site !== 'tools') return /^[A-Za-z0-9][A-Za-z0-9_:-]{0,99}$/.test(item);
   return item.length <= 512 && /^https?:\/\/[^\s]+$/.test(item) && URL.canParse(item);
 }
 
 async function saveFavorites(ctx, body) {
   const { db, session, site } = ctx;
   const app = body.site;
-  requireThat(isApp(app) && (site === 'portal' || site === app), 403, 'forbidden');
+  requireThat(isApp(app) && app !== 'tjsim' && (site === app ||
+    (site === 'portal' && ['events','tools'].includes(app))), 403, 'forbidden');
   const items = body.items;
   requireThat(Array.isArray(items) && items.length > 0 && items.length <= 600 &&
     items.every(item => validBookmark(app, item)) && typeof body.saved === 'boolean');
@@ -114,12 +115,12 @@ async function edit(ctx, path, body) {
   }
 }
 
-async function readBody(request) {
+async function readBody(request, limit) {
   requireThat(request.method === 'POST', 405);
   requireThat(request.headers.get('Content-Type')?.split(';')[0] === 'application/json', 415);
-  requireThat(Number(request.headers.get('Content-Length')) < 65536, 413);
+  requireThat(Number(request.headers.get('Content-Length')) < limit, 413);
   const raw = await request.text();
-  requireThat(raw.length < 65536, 413);
+  requireThat(raw.length < limit, 413);
   let body;
   try { body = JSON.parse(raw); } catch { requireThat(false); }
   requireThat(body && typeof body === 'object' && !Array.isArray(body));
@@ -150,12 +151,13 @@ async function api(request, env, path) {
       const { success } = await limiter.limit({ key: request.headers.get('CF-Connecting-IP') || 'local' });
       requireThat(success, 429, 'rate_limited');
     }
-    const body = await readBody(request);
+    const body = await readBody(request, site === 'tjsim' && path === '/save' ? 204800 : 65536);
     const jar = cookies(request, headers, local);
     const session = await sessionFor(env.DB, jar);
     const ctx = { db: env.DB, jar, session, origin, site };
     if (isAuth) return Response.json(await authenticate(ctx, body, path), { headers });
     if (path === '/session') return Response.json(await snapshot(ctx), { headers });
+    if (path === '/save') return Response.json(await simulator(ctx,body), { headers });
     await edit(ctx, path, body);
     return Response.json({ ok: true }, { headers });
   } catch (e) {

@@ -10,6 +10,7 @@ await copyFile('node_modules/lucide/LICENSE', 'docs/lucide-LICENSE.txt');
 await copyFile('node_modules/@simplewebauthn/browser/LICENSE.md', 'docs/passkeys-LICENSE.txt');
 
 const names = [
+  'Flag','School','Gamepad2','Utensils','BriefcaseBusiness',
   'PanelsTopLeft','LayoutGrid','ShieldCheck','Sun','Moon','UserRound','LogIn','ArrowUpRight',
   'CalendarDays','Clock3','Settings2','Check','Plus','Minus','ListTodo','Star','Wrench',
   'X','Trash2','CircleCheck','Circle','KeyRound','Fingerprint','LogOut','ChevronRight','Cloud',

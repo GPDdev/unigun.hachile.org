@@ -9,10 +9,10 @@
   <title>UniGun Portal</title>
   <link rel="canonical" href="https://unigun.hachile.org/">
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./portal.css">
+  <link rel="stylesheet" href="./portal.css?v=campus">
   <link rel="preload" href="./valley.webp" as="image">
   <script src="./theme.js"></script>
-  <script type="module" src="./portal.js?v=2"></script>
+  <script type="module" src="./portal.js?v=campus"></script>
 </head>
 <body>
   <header class="topbar">
@@ -39,6 +39,13 @@
           <h1 id="hello">你好</h1>
           <p class="datetime"><span><i data-icon="CalendarDays"></i><time id="date"></time></span><span><i data-icon="Clock3"></i><time id="clock"></time></span></p>
         </div>
+      </section>
+      <section class="panel campus">
+        <header class="panel-head">
+          <h2><i data-icon="GraduationCap"></i>同济校园</h2>
+          <a href="#account" class="secondary">管理授权<i data-icon="ShieldCheck"></i></a>
+        </header>
+        <div id="campus-sites"></div>
       </section>
       <div class="layout">
         <div class="column">

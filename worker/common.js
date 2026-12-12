@@ -1,4 +1,5 @@
 import { Buffer } from 'node:buffer';
+import { clientOrigins } from '../docs/clients.js';
 
 export function requireThat(ok, status = 400, code = 'invalid_request') {
   if (!ok) throw Object.assign(new Error(code), { status, code });
@@ -23,11 +24,7 @@ export async function hash(value) {
 }
 
 export function sites(local) {
-  return local ? {
-    portal: 'http://localhost:18787', events: 'http://localhost:18790', tools: 'http://localhost:18791'
-  } : {
-    portal: 'https://unigun.hachile.org', events: 'https://events.hachile.org', tools: 'https://tools.hachile.org'
-  };
+  return { portal:local ? 'http://localhost:18787' : 'https://unigun.hachile.org', ...clientOrigins(local) };
 }
 
 export function cookies(request, headers, local) {

@@ -1,4 +1,5 @@
-import { apps, defaults, portals } from './apps.js';
+import { apps, defaults, portals } from './apps.js?v=campus';
+import { clients } from './clients.js';
 import { api, passkey, guestData, editGuest, mergeGuest, hasGuestData, explain } from './service.js';
 
 if (window.top !== window.self) {
@@ -7,7 +8,7 @@ if (window.top !== window.self) {
 }
 
 const $ = id => document.getElementById(id);
-const siteNames = { events: '同济活动日历', tools: 'Hachile Tools' };
+const siteNames = Object.fromEntries(Object.entries(clients).map(([key, client]) => [key,client.name]));
 const connection = new URLSearchParams(location.search).get('connect');
 const requested = Object.hasOwn(siteNames, connection) ? connection : null;
 const directory = { tools: [], events: [], catalog: [] };
@@ -24,7 +25,7 @@ function esc(text) {
     .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 }
 function icon(id) {
-  return `<svg class="ico" aria-hidden="true"><use href="./icons.svg#${id}"></use></svg>`;
+  return `<svg class="ico" aria-hidden="true"><use href="./icons.svg?v=campus#${id}"></use></svg>`;
 }
 function tile(app) {
   return `<span class="tile ${app.color}">${icon(app.icon)}</span>`;
@@ -89,6 +90,18 @@ function renderPins() {
   $('pins').innerHTML = active.map(app =>
     `<a class="pin" href="${app.url}">${tile(app)}<span>${app.name}</span></a>`
   ).join('') || '<a class="empty" href="#apps">从应用中心添加常用应用</a>';
+}
+function renderCampus() {
+  $('campus-sites').innerHTML = Object.entries(clients).filter(([,c]) => c.saved).map(([id, c]) => {
+    const connected = state.grants.includes(id);
+    const count = state.counts?.[id] || 0;
+    const progress = id === 'tjsim'
+      ? (state.gameUpdated ? '已备份 ' + new Date(state.gameUpdated).toLocaleDateString('zh-CN', { ...shanghai, month:'numeric', day:'numeric' }) : '云存档')
+      : count ? count + ' 项收藏' : c.unit;
+    const description = state.user && !connected ? '授权登录' : progress;
+    const href = !state.user ? portals[id] : connected ? portals[id] + c.saved : '?connect=' + id;
+    return `<a class="pin" href="${href}" data-campus="${id}">${tile(c)}<span>${c.name.replace(/^同济(大学)?/, '')}<small>${description}</small></span></a>`;
+  }).join('');
 }
 function renderTasks() {
   const done = state.tasks.filter(task => task.done).length;
@@ -156,7 +169,8 @@ function renderAccount() {
   }
   const links = Object.entries(siteNames).map(([key, title]) => {
     const granted = state.grants.includes(key);
-    return `<div class="row"><div><strong>${title}</strong><p>${granted ? '已授权' : '未授权'}</p></div>
+    const scope = key === 'tjsim' ? '手动备份和恢复存档' : '同步收藏';
+    return `<div class="row"><div><strong>${title}</strong><p>${granted ? '已授权' : '未授权'}，${scope}</p></div>
        ${granted ? `<button class="quiet" data-revoke="${key}">取消授权</button>` : `<a class="quiet" href="?connect=${key}">授权登录</a>`}</div>`;
   }).join('');
   $('settings').innerHTML = `<div class="settings-stack">
@@ -164,7 +178,7 @@ function renderAccount() {
       <form class="field" id="rename"><input required maxlength="24" aria-label="昵称" name="name" value="${esc(state.user.name)}"><button class="primary">保存昵称</button></form>
     </section>
     <section class="panel"><h2>${icon('Link2')}站点登录授权</h2>
-      <p>在这台设备上，已授权的站点能读取昵称和账号标识，只能管理各自的收藏。取消授权会退出对应站点，账号内的收藏仍会保留。</p>${links}</section>
+      <p>授权站点可以读取昵称和账号标识，只能管理各自的收藏或存档。取消授权会退出对应站点，账号数据仍会保留。</p>${links}</section>
     ${hasGuestData() ? '<section class="panel"><h2>本机数据</h2><p>把访客待办和收藏合并到此账号。如果还未设置常用应用，也会导入本机的排列。成功后清空本机访客副本。</p><button class="quiet" data-import>导入访客数据</button></section>' : ''}
     </div>
     <div class="settings-stack">
@@ -185,8 +199,10 @@ function renderConnection() {
   if (!requested) return;
   const app = siteNames[requested];
   const logged = state.user;
+  const scope = requested === 'tjsim' ? '查看、备份、恢复和删除本账号的模拟器云存档。只有你选择备份时才会上传本机进度。'
+    : '同步你在该站的收藏。' + (['team','lost','room','tjfood','relay'].includes(requested) ? '不转移发布记录或管理权限。' : '');
   $('connection').innerHTML = `<h2>${icon('ShieldCheck')}使用 UniGun 登录${app}</h2>
-    <p>${logged ? '当前账号为 ' + esc(logged.name) + '。' : ''}允许${app}读取昵称和账号标识，同步你在该站的收藏。授权仅在当前会话有效。</p>
+    <p>${logged ? '当前账号为 ' + esc(logged.name) + '。' : ''}允许${app}读取昵称和账号标识，${scope}授权仅在当前会话有效。</p>
     <div class="actions">${logged ? '<button class="primary" data-allow>允许并返回</button>' : loginButtons()}
       <a class="quiet" href="${portals[requested]}">取消</a></div>`;
 }
@@ -203,6 +219,7 @@ function render() {
   }
   renderConnection();
   renderPins();
+  renderCampus();
   renderTasks();
   renderAgenda();
   renderTools();
@@ -260,7 +277,7 @@ function openDialog(kind) {
   const deleting = kind === 'delete';
   const title = registering ? '创建 UniGun 账号' : deleting ? '删除 UniGun 账号' : '登录 UniGun';
   const info = registering ? '输入昵称后，使用指纹、面容或设备 PIN 创建通行密钥。请保存或同步密钥，它是访问账号的凭证。' :
-    deleting ? '确认后将验证你的通行密钥，永久删除账号、待办和全部收藏，并退出所有设备。' :
+    deleting ? '确认后将验证你的通行密钥，永久删除账号、待办、收藏和模拟器云存档，并退出所有设备。' :
     '使用设备中保存的通行密钥登录。登录后即可在不同设备上使用你的工作台。';
   $('modal-body').innerHTML = `<img src="./brand.svg" width="43" height="43" alt=""><h2 id="modal-title">${title}</h2><p>${info}</p>
     ${registering ? '<p>账号会在云端保存昵称、登录凭证公钥、待办、应用和收藏。<a class="privacy" href="https://site.hachile.org/terms/#privacy" target="_blank" rel="noopener noreferrer">查看数据说明</a></p>' : ''}

@@ -59,6 +59,65 @@ test('exact origins only, no ambient access to private data', async t => {
   assert.equal((await call('portal', 'session')).headers.get('cache-control'), 'no-store');
 });
 
+test('all campus grants are independent and the dashboard only needs totals', async t => {
+  const call = await fixture(t);
+  const ids = { team:'vision', opp:'nus', club:'123456', lost:crypto.randomUUID(),
+    room:'north-101', tjfood:'pork-chop', relay:'first-paper' };
+  for (const [site,item] of Object.entries(ids)) {
+    const request = { site,user:'alice',items:[item],saved:true };
+    assert.deepEqual((await call(site,'session')).body,{user:null});
+    assert.equal((await call(site,'favorites',request)).status,403);
+    assert.equal((await call('portal','connect',request)).status,200);
+    assert.equal((await call(site,'favorites',request)).status,200);
+    assert.equal((await call(site,'favorites',{...request,site:'tools'})).status,403);
+    assert.equal((await call(site,'favorites',{...request,items:['https://invalid.test/']})).status,400);
+    assert.deepEqual((await call(site,'session')).body.items,[item]);
+    assert.equal((await call(site,'save',{user:'alice',action:'read'})).status,403);
+    assert.deepEqual((await call(site,'session',{},'tablet')).body,{user:null});
+    const summary = (await call('portal','session')).body;
+    assert.equal(summary.counts[site],1);
+    assert.equal(summary[site],undefined);
+    assert.equal((await call('portal','disconnect',request)).status,200);
+    assert.deepEqual((await call(site,'session')).body,{user:null});
+  }
+});
+
+test('cloud saves require a current grant and cannot overwrite a newer backup', async t => {
+  const call = await fixture(t);
+  const data = { game:{name:'Student',term:2,journal:[{}]},unlocked:[] };
+  const save = (action, revision, device) => call('tjsim','save',{user:'alice', action, revision, data},device);
+  assert.equal((await save('write',null)).status,403);
+  for (const device of ['alice','tablet']) {
+    assert.equal((await call('portal','connect',{site:'tjsim', user:'alice'},device)).status,200);
+  }
+  assert.equal((await call('tjsim','favorites',{site:'tjsim',user:'alice',items:['demo'],saved:true})).status,403);
+  assert.equal((await save('write',null)).status,200);
+  assert.equal((await save('write',null,'tablet')).status,409);
+  const first = (await save('read',null,'tablet')).body;
+  assert.deepEqual(first.data,data);
+  assert.equal((await call('portal','session')).body.gameUpdated,first.modified);
+  assert.equal((await save('write',first.revision)).status,200);
+  assert.equal((await save('clear',first.revision,'tablet')).status,409);
+  assert.equal((await save('clear',(await save('read')).body.revision)).status,200);
+  assert.equal((await save('read')).body.revision,null);
+});
+
+test('migrating existing grants and favorites preserves their data and cascade deletes', () => {
+  const db = new DatabaseSync(':memory:');
+  const migrate = file => db.exec(readFileSync('worker/migrations/'+file,'utf8'));
+  migrate('0001_portal.sql');
+  migrate('0002_quota.sql');
+  db.exec("INSERT INTO users VALUES ('u','Name',NULL,0); INSERT INTO sessions VALUES ('s','u',0,1); " +
+    "INSERT INTO grants VALUES ('s','events',1); INSERT INTO favorites VALUES ('u','events','e:kept',1);");
+  migrate('0003_campus.sql');
+  assert.equal(db.prepare('SELECT item FROM favorites').get().item,'e:kept');
+  assert.equal(db.prepare('SELECT site FROM grants').get().site,'events');
+  db.exec("DELETE FROM users WHERE id='u'");
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM favorites').get().n,0);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM grants').get().n,0);
+  db.close();
+});
+
 test('grant applies to one site and session, revocation preserves account favorites', async t => {
   const call = await fixture(t);
   const data = { user: 'alice', site: 'events' };
