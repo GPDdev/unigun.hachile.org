@@ -139,7 +139,8 @@ h2 .ico { color:var(--brand); width:21px; height:21px; stroke-width:2 }
 #notice button { margin-left:10px; display:inline-flex; font-weight:650; text-decoration:underline }
 footer { gap:22px; color:var(--quiet); padding:28px 0; font-size:13px }
 footer a,#sync { gap:5px }
-footer a { margin-left:auto }
+footer a:first-of-type { margin-left:auto }
+.privacy { color:var(--brand); text-decoration:underline; text-underline-offset:3px }
 footer .ico { width:15px }
 dialog { padding:31px; background:var(--paper); color:var(--ink); width:min(440px,93%); border:none; border-radius:22px; box-shadow:0 22px 70px #071a2240 }
 dialog::backdrop { background:#0c242978; backdrop-filter:blur(4px) }

@@ -144,6 +144,7 @@ function renderTools() {
 }
 
 function loginButtons() {
+  if (!initialized) return '<p role="status">正在检查登录状态…</p>';
   return `<div class="actions"><button class="primary" data-login>${icon('Fingerprint')}登录 UniGun</button>
     <button class="quiet" data-register>创建账号</button></div>`;
 }
@@ -192,8 +193,9 @@ function renderConnection() {
 
 function render() {
   updateTime();
-  $('account-button').innerHTML = icon('UserRound') + '<span>' + esc(state.user?.name || '登录') + '</span>';
-  $('sync').innerHTML = state.user ? icon('Cloud') + '已同步至 UniGun' : '访客数据仅保存在本机';
+  $('account-button').disabled = !initialized;
+  $('account-button').innerHTML = icon('UserRound') + '<span>' + esc(initialized ? state.user?.name || '登录' : '检查中') + '</span>';
+  $('sync').innerHTML = !initialized ? '正在检查登录状态…' : state.user ? icon('Cloud') + '已同步至 UniGun' : '访客数据仅保存在本机';
   $('notice').hidden = !notice && !(state.user && hasGuestData());
   $('notice').textContent = notice;
   if (!notice && state.user && hasGuestData()) {
@@ -261,6 +263,7 @@ function openDialog(kind) {
     deleting ? '确认后将验证你的通行密钥，永久删除账号、待办和全部收藏，并退出所有设备。' :
     '使用设备中保存的通行密钥登录。登录后即可在不同设备上使用你的工作台。';
   $('modal-body').innerHTML = `<img src="./brand.svg" width="43" height="43" alt=""><h2 id="modal-title">${title}</h2><p>${info}</p>
+    ${registering ? '<p>账号会在云端保存昵称、登录凭证公钥、待办、应用和收藏。<a class="privacy" href="https://site.hachile.org/terms/#privacy" target="_blank" rel="noopener noreferrer">查看数据说明</a></p>' : ''}
     <form id="identity-form">${registering ? '<label class="field">昵称<input name="name" required maxlength="24" placeholder="你希望大家怎么称呼你？" autocomplete="nickname"></label>' : ''}
     <div class="actions"><button class="${deleting ? 'danger' : 'primary'}" type="submit">${icon('Fingerprint')}${registering ? '创建通行密钥' : deleting ? '验证并删除' : '使用通行密钥登录'}</button>
       ${deleting ? '' : registering ? '<button type="button" class="quiet" data-login>已有账号</button>' : '<button type="button" class="quiet" data-register>创建账号</button>'}</div>
