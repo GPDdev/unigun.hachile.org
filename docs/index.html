@@ -5,14 +5,14 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; connect-src 'self' https://unigun-api.hachile.org https://events.hachile.org http://localhost:18790; script-src 'self' 'sha384-Jwi9i9OC1APZ2h+zSwaFtfD6y4o9ZO8B/gTj1KJpLCWQmmEM4Kt9HVjHb44LIB/c'; frame-src https://site.hachile.org/guide/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="UniGun Portal 个人仪表盘。管理 Hachile 常用应用、校园日程、工具收藏、待办和站点授权。">
+  <meta name="description" content="UniGun Portal 是面向同济同学的校园工作台，可以查活动、找队友、选自习地点，也可以管理收藏和待办。">
   <title>UniGun Portal</title>
   <link rel="canonical" href="https://unigun.hachile.org/">
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./portal.css?v=extras">
+  <link rel="stylesheet" href="./portal.css?v=students">
   <link rel="preload" href="./valley.webp" as="image">
   <script src="./theme.js"></script>
-  <script type="module" src="./portal.js?v=extras"></script>
+  <script type="module" src="./portal.js?v=students"></script>
 </head>
 <body>
   <header class="topbar">
@@ -113,7 +113,7 @@
       <div id="settings"></div>
     </section>
   </main>
-  <footer class="shell"><span>UniGun Portal</span><span id="sync"></span><a href="https://site.hachile.org/terms/#privacy">数据说明</a><a href="https://status.hachile.org/">站群状态<i data-icon="ArrowUpRight"></i></a></footer>
+  <footer class="shell"><span>UniGun Portal</span><span id="sync"></span><a href="https://site.hachile.org/terms/#unigun">数据说明</a></footer>
   <dialog id="modal" aria-labelledby="modal-title">
     <button class="icon-button close" aria-label="关闭"><i data-icon="X"></i></button>
     <div id="modal-body"></div>

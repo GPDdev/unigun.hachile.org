@@ -1,6 +1,6 @@
-import { apps, defaults, portals } from './apps.js?v=extras';
+import { apps, defaults, portals, visiblePins, isStudentTool } from './apps.js?v=students';
 import { clients } from './clients.js?v=extras';
-import { api, passkey, guestData, editGuest, mergeGuest, hasGuestData, explain } from './service.js';
+import { api, passkey, guestData, editGuest, mergeGuest, hasGuestData, explain } from './service.js?v=students';
 
 if (window.top !== window.self) {
   document.body.textContent = '请在独立窗口中打开 UniGun Portal。';
@@ -93,8 +93,9 @@ function renderPins() {
 }
 function renderConnected() {
   const groups = { campus: [], extra: [] };
-  for (const [id, c] of Object.entries(clients)) {
-    if (!c.saved) continue;
+  for (const { key: id } of apps) {
+    const c = clients[id];
+    if (!c?.saved) continue;
     const group = c.group || 'campus';
     const connected = state.grants.includes(id);
     const count = state.counts?.[id] || 0;
@@ -151,7 +152,7 @@ function renderAgenda() {
 function renderTools() {
   const picks = ['iLovePDF', '金山文档', 'Hugging Face', 'ProcessOn LaTeX', 'Rail Map Toolkit'];
   const saved = filters.tool === 'saved';
-  const rows = saved ? state.tools.map(url => directory.tools.find(v => v.url === url) || { url, title: '已从工具目录移除', missing: true })
+  const rows = saved ? state.tools.filter(isStudentTool).map(url => directory.tools.find(v => v.url === url) || { url, title: '已从工具目录移除', missing: true })
     : picks.map(name => directory.tools.find(tool => tool.title === name)).filter(Boolean);
   $('tool-list').innerHTML = rows.map((tool, i) => {
     const color = ['rose', 'blue', 'orange', 'green', 'purple'][i % 5];
@@ -236,7 +237,7 @@ async function refresh() {
   try {
     const next = await api('session');
     if (round !== sequence) return;
-    state = next.user ? next : guestData();
+    state = next.user ? { ...next, pins: visiblePins(next.pins) } : guestData();
     notice = '';
   } catch {
     if (round !== sequence) return;
@@ -285,7 +286,7 @@ function openDialog(kind) {
     deleting ? '确认后将验证你的通行密钥，永久删除账号、待办、收藏和模拟器云存档，并退出所有设备。' :
     '使用设备中保存的通行密钥登录。登录后即可在不同设备上使用你的工作台。';
   $('modal-body').innerHTML = `<img src="./brand.svg" width="43" height="43" alt=""><h2 id="modal-title">${title}</h2><p>${info}</p>
-    ${registering ? '<p>账号会在云端保存昵称、登录凭证公钥、待办、应用和收藏。<a class="privacy" href="https://site.hachile.org/terms/#privacy" target="_blank" rel="noopener noreferrer">查看数据说明</a></p>' : ''}
+    ${registering ? '<p>账号会在云端保存昵称、登录凭证公钥、待办、应用和收藏。<a class="privacy" href="https://site.hachile.org/terms/#unigun" target="_blank" rel="noopener noreferrer">查看数据说明</a></p>' : ''}
     <form id="identity-form">${registering ? '<label class="field">昵称<input name="name" required maxlength="24" placeholder="你希望大家怎么称呼你？" autocomplete="nickname"></label>' : ''}
     <div class="actions"><button class="${deleting ? 'danger' : 'primary'}" type="submit">${icon('Fingerprint')}${registering ? '创建通行密钥' : deleting ? '验证并删除' : '使用通行密钥登录'}</button>
       ${deleting ? '' : registering ? '<button type="button" class="quiet" data-login>已有账号</button>' : '<button type="button" class="quiet" data-register>创建账号</button>'}</div>
@@ -391,7 +392,7 @@ document.addEventListener('visibilitychange', () => {
 setInterval(updateTime, 15000);
 
 async function loadDirectory() {
-  const data = await fetch('./directory.json').then(r => r.json());
+  const data = await fetch('./directory.json?v=students').then(r => r.json());
   Object.assign(directory, data);
   renderAgenda();
   renderTools();

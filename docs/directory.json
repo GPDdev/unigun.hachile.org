@@ -1,10 +1,6 @@
 {
   "tools": [
     {
-      "url": "https://github.com/GPDdev/GHCollege-Tongji-review-materials",
-      "title": "国豪书院复习资料"
-    },
-    {
       "url": "https://github.com/HSrockstar/Guohao_College_of_Tongji_University/tree/main",
       "title": "国豪书院课程资料"
     },
@@ -27,26 +23,6 @@
     {
       "url": "https://api.tongji.edu.cn/docs",
       "title": "同济大学开放平台"
-    },
-    {
-      "url": "https://github.com/GPDdev/tjwild.hachile.org",
-      "title": "同济野史"
-    },
-    {
-      "url": "https://github.com/GPDdev/events.hachile.org",
-      "title": "同济校园活动与竞赛日历"
-    },
-    {
-      "url": "https://github.com/GPDdev/DayChime",
-      "title": "序铃 DayChime"
-    },
-    {
-      "url": "https://github.com/GPDdev/Tongji-TapLoop",
-      "title": "循济 TongjiTap"
-    },
-    {
-      "url": "https://news.hachile.org/",
-      "title": "HACH News"
     },
     {
       "url": "https://vllm.hyper.ai/docs/",
@@ -81,14 +57,6 @@
       "title": "Hugging Face"
     },
     {
-      "url": "https://github.com/GPDdev/learn.hachile.org",
-      "title": "AI 视频课堂"
-    },
-    {
-      "url": "https://github.com/GPDdev/agi.hachile.org",
-      "title": "AGI Relay"
-    },
-    {
       "url": "https://www.ailv.run/",
       "title": "AI率"
     },
@@ -121,10 +89,6 @@
       "title": "LetPub"
     },
     {
-      "url": "https://mail.hachile.org/",
-      "title": "Hachmail"
-    },
-    {
       "url": "https://www.processon.com/latex",
       "title": "ProcessOn LaTeX"
     },
@@ -135,22 +99,6 @@
     {
       "url": "https://apphot.cc/",
       "title": "App热"
-    },
-    {
-      "url": "https://github.com/GPDdev/hanhua",
-      "title": "hanhua"
-    },
-    {
-      "url": "https://github.com/GPDdev/StrideTune",
-      "title": "StrideTune"
-    },
-    {
-      "url": "https://github.com/GPDdev/LiveCue",
-      "title": "LiveCue"
-    },
-    {
-      "url": "https://github.com/GPDdev/BirthdayPost",
-      "title": "生辰邮局 Birthday Post"
     },
     {
       "url": "https://railmapgen.org/",

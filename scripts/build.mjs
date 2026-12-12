@@ -1,6 +1,7 @@
 import { build } from 'esbuild';
 import { readFile, writeFile, copyFile } from 'node:fs/promises';
 import { icons } from 'lucide';
+import { isStudentTool } from '../docs/apps.js';
 
 await build({
   entryPoints: ['scripts/passkeys.js'], bundle: true, format: 'esm', target: 'es2022',
@@ -37,7 +38,7 @@ if (process.argv.includes('--catalog')) {
   for (const [, href, title] of source.matchAll(/class="link-card" href="([^"]+)"[^>]*>.*?<strong>([^<]+)<\/strong>/g)) {
     const url = new URL(href.replaceAll('&amp;', '&'));
     if (!['https:', 'http:'].includes(url.protocol)) throw new Error('Invalid tool URL');
-    tools.set(url.href, title);
+    if (isStudentTool(url.href)) tools.set(url.href, title);
   }
   if (!tools.size) throw new Error('No tools found');
   const { events, catalog } = JSON.parse(await readFile('../events.hachile.org/data.json', 'utf8'));

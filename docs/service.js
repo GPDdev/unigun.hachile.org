@@ -1,5 +1,5 @@
 import { startRegistration, startAuthentication } from './passkeys.js';
-import { defaults, local } from './apps.js';
+import { defaults, local, visiblePins } from './apps.js?v=students';
 
 const messages = {
   challenge_expired: '验证已过期，请重试。',
@@ -44,7 +44,7 @@ export function guestData() {
   let saved;
   try { saved = JSON.parse(localStorage.getItem(guestKey)); } catch { /* Fresh local workspace. */ }
   return {
-    user: null, grants: [], pins: Array.isArray(saved?.pins) ? saved.pins : defaults,
+    user: null, grants: [], pins: visiblePins(saved?.pins) ?? defaults,
     tasks: Array.isArray(saved?.tasks) ? saved.tasks : [],
     events: Array.isArray(saved?.events) ? saved.events : [], tools: Array.isArray(saved?.tools) ? saved.tools : []
   };

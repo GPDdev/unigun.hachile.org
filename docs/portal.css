@@ -84,8 +84,8 @@ main { padding-top:28px; min-height:calc(100vh - 165px) }
 h2 .ico { color:var(--brand); width:21px; height:21px; stroke-width:2 }
 .secondary { gap:5px; font-size:13px; font-weight:500; color:var(--soft) }
 .secondary .ico { width:15px; height:15px }
-.pins { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:20px 6px; margin:23px -8px 2px }
-.pins:has(>:nth-child(7)) { grid-template-columns:repeat(4,minmax(0,1fr)) }
+.pins { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:20px 6px; margin:23px -8px 2px }
+.pins:has(>:nth-child(5)):not(:has(>:nth-child(7))) { grid-template-columns:repeat(6,minmax(0,1fr)) }
 .pin { display:grid; justify-items:center; align-content:start; text-align:center; gap:10px; font-size:14px; font-weight:550 }
 .tile { display:grid; place-items:center; width:52px; height:52px; flex:none; border-radius:16px; background:var(--tile-bg); color:var(--tile-ink); transition:transform .16s ease }
 .tile .ico { width:26px; height:26px; stroke-width:1.9 }
@@ -215,8 +215,8 @@ dialog .field { flex-direction:column; align-items:stretch; font-weight:550; gap
   .datetime .ico { width:15px; height:15px }
   .panel { border-radius:16px; padding:18px 17px }
   .panel-head h2 { font-size:16px }
-  .pins,.pins:has(>:nth-child(7)) { gap:19px 6px; margin:18px -6px 0; grid-template-columns:repeat(3,minmax(0,1fr)) }
-  .pins:has(>:nth-child(7)) { grid-template-columns:repeat(4,minmax(0,1fr)) }
+  .pins { gap:19px 6px; margin:18px -6px 0 }
+  .pins:has(>:nth-child(5)):not(:has(>:nth-child(7))) { grid-template-columns:repeat(3,minmax(0,1fr)) }
   .pin { gap:7px }
   .page-title { align-items:stretch; flex-direction:column }
   .page-title h1 { font-size:24px }
