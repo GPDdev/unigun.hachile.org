@@ -9,7 +9,7 @@
 
 [打开 UniGun Portal](https://unigun.hachile.org/)　[活动日历](https://events.hachile.org/)　[常用工具](https://tools.hachile.org/)
 
-UniGun 是 Hachile 站群的个人仪表盘。用通行密钥登录后，可以管理常用应用和待办，分别授权九个站点同步收藏，也可以手动备份同济大学模拟器的存档。
+UniGun 是 Hachile 站群的个人仪表盘。用通行密钥登录后，可以管理常用应用和待办，分别授权 12 个站点同步收藏，也可以手动备份同济大学模拟器的存档。
 
 [使用场景](#使用场景) / [账号与隐私](#账号与隐私) / [本地开发](#本地开发) / [接口与接入](#接口与接入) / [部署](#部署) / [参与维护](#参与维护) / [许可证](#许可证)
 
@@ -20,6 +20,7 @@ UniGun 是 Hachile 站群的个人仪表盘。用通行密钥登录后，可以�
 | 打开常用站点 | 到「应用中心」点击星标，最多固定 8 个应用 |
 | 记录待办 | 在工作台添加、勾选或移除任务，最多保留 100 条 |
 | 回顾收藏 | 在「校园日程」或「工具箱」切到「我的收藏」，可直接打开对应内容 |
+| 收藏投票、创意和模型 | 从「投票、创意与评测」分别授权 [Vote](https://vote.hachile.org/#mine)、[Ideas](https://ideas.hachile.org/#saved) 和 [Bench](https://bench.hachile.org/#stars)。工作台显示各站的收藏数，点击可返回原站查看 |
 | 同步校园收藏 | 从工作台进入[组队广场](https://team.hachile.org/)、[机会站](https://opp.hachile.org/)、[社团志](https://club.hachile.org/)、[失物招领](https://lost.hachile.org/)、[空教室](https://room.hachile.org/)、[饭团](https://tjfood.hachile.org/)或[接力](https://relay.hachile.org/)，核对站点后点「允许并返回」。授权后工作台显示各站收藏数 |
 | 换设备继续游戏 | 在[同济大学模拟器](https://tjsim.hachile.org/#cloud)标题页选择 UniGun，在原设备手动备份，再在新设备恢复 |
 | 管理授权 | 在「账号与安全」取消某站授权、退出当前会话或退出所有设备 |
@@ -33,6 +34,8 @@ UniGun 是 Hachile 站群的个人仪表盘。用通行密钥登录后，可以�
 3. 工作台与各站点分别保留访客数据，登录后可自行选择导入。工作台导入成功会清除其访客副本，各收藏站保留本机副本。校园站点同步的是收藏条目的编号，不传递投稿草稿、私信或管理凭据。
 4. 站点授权仅在当前登录会话内生效。获授权的站点可以读取昵称和账号 ID，读写本站的收藏或存档，不能访问待办、密钥或其他站点的私人数据。模拟器仅在用户确认后上传角色名、进度和已解锁结局。每个账号有一个备份位，恢复会覆盖本机进度，保留已解锁的结局。若备份已在别处更改，请刷新后再决定是否覆盖。
 5. 删除账号需要再次验证通行密钥。服务端删除账号、已登记的公钥、会话、授权及个人数据。各浏览器的本机访客数据和设备密码管理器中的凭证需自行清理。
+
+Vote 仅同步主动收藏的投票编号，持有编号的人可以打开投票。投票选择、访问历史和管理权限不随收藏同步。Ideas 的收藏独立于支持票、投稿和合作申请。Bench 只同步模型编号，自测记录留在浏览器中。
 
 账号服务使用 Cloudflare Workers 和 D1。服务端记录凭证公钥、会话摘要、昵称、收藏和待办等数据，不接收设备 PIN 或生物特征。会话 Cookie 仅发给账号接口域名，有效期为 30 天。每天清理过期会话和验证请求。
 
@@ -48,7 +51,7 @@ npm test
 npm run dev
 ```
 
-打开 http://localhost:18787/ 。联调时按 [clients.js](docs/clients.js) 中的端口启动对应站点的静态服务器。`events`、`tools`、`team`、`opp`、`club`、`lost`、`room`、`tjfood`、`relay`、`tjsim` 依次使用 18790 到 18799。静态服务器需要为 `.mjs` 和 `.js` 返回 JavaScript 类型。各站统一使用 `localhost` 主机名。
+打开 http://localhost:18787/ 。联调时按 [clients.js](docs/clients.js) 中的端口启动对应站点。`events`、`tools`、`team`、`opp`、`club`、`lost`、`room`、`tjfood`、`relay`、`tjsim` 依次使用 18790 到 18799。`vote`、`ideas` 和 `bench` 分别使用 18800、18801 和 18802。静态服务器需要为 `.mjs` 和 `.js` 返回 JavaScript 类型。各站统一使用 `localhost` 主机名。
 
 `docs/` 是 Pages 发布目录。`npm run build` 更新浏览器端通行密钥模块、图标和第三方许可。`docs/directory.json` 包含公开条目的离线快照，日历优先显示最新的公开数据。需要更新快照时，将另两个仓库放在同级目录，运行 `node scripts/build.mjs --catalog`。
 
@@ -65,7 +68,7 @@ npm run dev
 | `save` | 模拟器读取、写入或清除本账号的存档。写入和清除需提供上次读取的版本，冲突时返回 409，单份存档上限为 192 KiB |
 | `profile`、`pins`、`task`、`logout` | 在 Portal 修改昵称、管理应用和待办、退出会话 |
 
-新接入需同时更新 `docs/clients.js` 的来源白名单、D1 授权约束、`worker/access.js` 的访问范围、`worker/index.js` 的输入校验和 `docs/portal.js` 的授权提示。校园站使用 [共用客户端](scripts/unigun.js)，修改后应同步到各站的静态发布目录。仅在应用目录里放置链接不会获得账号权限。
+新接入需在 `docs/clients.js` 登记站点、来源端口和授权提示，通过 D1 迁移向 `connected_sites` 添加站点标识，并核对 `worker/access.js` 的访问范围和 `worker/index.js` 的输入校验。校园站与 Vote、Ideas、Bench 使用 [共用客户端](scripts/unigun.js)，在端口表添加站点后将脚本复制到新站的发布目录。仅在应用目录里放置链接不会获得账号权限。
 
 ## 部署
 

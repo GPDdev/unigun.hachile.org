@@ -1,6 +1,7 @@
 // First-party client. Source: GPDdev/unigun.hachile.org/scripts/unigun.js
 // No session tokens are exposed to the client or passed through the return URL.
-const ports = { team:18792, opp:18793, club:18794, lost:18795, room:18796, tjfood:18797, relay:18798, tjsim:18799 };
+const ports = { team:18792, opp:18793, club:18794, lost:18795, room:18796, tjfood:18797, relay:18798, tjsim:18799,
+  vote:18800, ideas:18801, bench:18802 };
 const copy = {
   zh:['使用 UniGun 登录','退出本站','导入本机收藏','正在同步','同步失败，请重试','无法保存，请检查浏览器存储权限'],
   fz:['使用 UniGun 登入','登出本站','匯入本機收藏','同步中','無法同步，請重試','無法儲存，請檢查瀏覽器權限'],

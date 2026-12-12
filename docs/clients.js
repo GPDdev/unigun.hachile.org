@@ -9,7 +9,13 @@ export const clients = {
   room: {name:'同济空教室', port:18796, icon:'School', color:'cyan', saved:'?tab=saved', unit:'自习地点'},
   tjfood: {name:'同济饭团', port:18797, icon:'Utensils', color:'rose', saved:'?tab=favorites', unit:'菜品收藏'},
   relay: {name:'同济接力', port:18798, icon:'BookMarked', color:'green', saved:'#saved', unit:'文章收藏'},
-  tjsim: {name:'同济大学模拟器', port:18799, icon:'Gamepad2', color:'purple', saved:'#cloud'}
+  tjsim: {name:'同济大学模拟器', port:18799, icon:'Gamepad2', color:'purple', saved:'#cloud'},
+  vote: {name:'Hachile Vote', group:'extra', port:18800, icon:'Vote', color:'purple', saved:'#mine', unit:'投票收藏',
+    scope:'同步你主动收藏的投票链接。持有链接的人可以访问投票。选票、历史和管理凭据不会同步。'},
+  ideas: {name:'Hachile Ideas', group:'extra', port:18801, icon:'Lightbulb', color:'orange', saved:'#saved', unit:'创意收藏',
+    scope:'同步你收藏的创意。支持票、投稿和合作申请不会同步。'},
+  bench: {name:'Hachile Bench', group:'extra', port:18802, icon:'ChartNoAxesColumn', color:'blue', saved:'#stars', unit:'模型收藏',
+    scope:'同步你收藏的模型。自测答案和评测记录只保存在本机。'}
 };
 
 export function clientOrigins(local) {

@@ -56,12 +56,16 @@ main { padding-top:28px; min-height:calc(100vh - 165px) }
 .datetime span { gap:8px }
 .datetime .ico { width:17px }
 .campus { margin-top:22px }
-#campus-sites { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:20px 6px; margin:18px -8px 0 }
-#campus-sites .pin { gap:8px }
-#campus-sites .tile { width:44px; height:44px; border-radius:14px }
-#campus-sites .ico { width:23px; height:23px }
-#campus-sites small { display:block; color:var(--soft); margin-top:3px; font-size:12px; font-weight:400 }
-#campus-sites [href^="?connect"] small { color:var(--brand) }
+.connected { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:20px 6px; margin:18px -8px 0 }
+#extra-sites { grid-template-columns:repeat(3,minmax(0,1fr)) }
+@media(min-width:811px) {
+  .shortcuts,.extras { min-height:191px }
+}
+.connected .pin { gap:8px }
+.connected .tile { width:44px; height:44px; border-radius:14px }
+.connected .ico { width:23px; height:23px }
+.connected small { display:block; color:var(--soft); margin-top:3px; font-size:12px; font-weight:400 }
+.connected [href^="?connect"] small { color:var(--brand) }
 @media(max-width:960px) {
   #campus-sites { grid-template-columns:repeat(4,minmax(0,1fr)) }
   .campus { margin-top:16px }
@@ -187,7 +191,7 @@ dialog .field { flex-direction:column; align-items:stretch; font-weight:550; gap
   nav a .ico { display:none }
   .layout { display:flex; flex-direction:column; margin-top:16px }
   .column { display:contents }
-  .shortcuts { order:1 } .todo { order:2 } .calendar { order:3 } .toolbox { order:4 }
+  .shortcuts { order:1 } .extras { order:2 } .todo { order:3 } .calendar { order:4 } .toolbox { order:5 }
   #settings { grid-template-columns:1fr }
   .greeting { max-width:85% }
   .userbar { gap:6px }

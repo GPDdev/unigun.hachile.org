@@ -59,10 +59,11 @@ test('exact origins only, no ambient access to private data', async t => {
   assert.equal((await call('portal', 'session')).headers.get('cache-control'), 'no-store');
 });
 
-test('all campus grants are independent and the dashboard only needs totals', async t => {
+test('connected app grants are independent and the dashboard only gets counts for these apps', async t => {
   const call = await fixture(t);
   const ids = { team:'vision', opp:'nus', club:'123456', lost:crypto.randomUUID(),
-    room:'north-101', tjfood:'pork-chop', relay:'first-paper' };
+    room:'north-101', tjfood:'pork-chop', relay:'first-paper',
+    vote:crypto.randomUUID(), ideas:'meet', bench:'gpt-6.3-astra' };
   for (const [site,item] of Object.entries(ids)) {
     const request = { site,user:'alice',items:[item],saved:true };
     assert.deepEqual((await call(site,'session')).body,{user:null});
@@ -79,6 +80,27 @@ test('all campus grants are independent and the dashboard only needs totals', as
     assert.equal(summary[site],undefined);
     assert.equal((await call('portal','disconnect',request)).status,200);
     assert.deepEqual((await call(site,'session')).body,{user:null});
+  }
+});
+
+test('app-specific bookmark formats and permissions also apply with multiple active grants', async t => {
+  const call = await fixture(t);
+  const good = { vote:crypto.randomUUID(), ideas:'atlas', bench:'claude-fable-5.2' };
+  const bad = { vote:'not-a-poll', ideas:'private data', bench:'version..2' };
+  for (const site of Object.keys(good)) {
+    assert.equal((await call('portal','connect',{user:'alice',site})).status,200);
+  }
+  for (const [site,id] of Object.entries(good)) {
+    const update = {user:'alice',site,items:[id],saved:true};
+    assert.equal((await call('portal','favorites',update)).status,403);
+    assert.equal((await call(site,'favorites',{...update,items:[id,bad[site]]})).status,400);
+    assert.deepEqual((await call(site,'session')).body.items,[]);
+    for (const other of Object.keys(good)) {
+      assert.equal((await call(other,'favorites',update)).status,site === other ? 200 : 403);
+    }
+    assert.deepEqual((await call(site,'session')).body.items,[id]);
+    assert.equal((await call(site,'favorites',{...update,saved:false})).status,200);
+    assert.deepEqual((await call(site,'session')).body.items,[]);
   }
 });
 
@@ -110,8 +132,17 @@ test('migrating existing grants and favorites preserves their data and cascade d
   db.exec("INSERT INTO users VALUES ('u','Name',NULL,0); INSERT INTO sessions VALUES ('s','u',0,1); " +
     "INSERT INTO grants VALUES ('s','events',1); INSERT INTO favorites VALUES ('u','events','e:kept',1);");
   migrate('0003_campus.sql');
-  assert.equal(db.prepare('SELECT item FROM favorites').get().item,'e:kept');
-  assert.equal(db.prepare('SELECT site FROM grants').get().site,'events');
+  db.exec("INSERT INTO grants VALUES ('s','team',1); INSERT INTO favorites VALUES ('u','team','vision',1); " +
+    "INSERT INTO simulator_saves VALUES ('u','revision',1,'{}')");
+  migrate('0004_connected_sites.sql');
+  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
+  assert.equal(db.prepare("SELECT item FROM favorites WHERE site='team'").get().item,'vision');
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM grants WHERE site='team'").get().n,1);
+  assert.equal(db.prepare('SELECT revision FROM simulator_saves').get().revision,'revision');
+  assert.throws(() => db.exec("INSERT INTO grants VALUES ('s','unknown',1)"));
+  assert.throws(() => db.exec("INSERT INTO favorites VALUES ('u','tjsim','demo',1)"));
+  assert.equal(db.prepare("SELECT item FROM favorites WHERE site='events'").get().item,'e:kept');
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM grants WHERE site='events'").get().n,1);
   db.exec("DELETE FROM users WHERE id='u'");
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM favorites').get().n,0);
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM grants').get().n,0);

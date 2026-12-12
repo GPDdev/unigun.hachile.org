@@ -1,5 +1,5 @@
-import { apps, defaults, portals } from './apps.js?v=campus';
-import { clients } from './clients.js';
+import { apps, defaults, portals } from './apps.js?v=extras';
+import { clients } from './clients.js?v=extras';
 import { api, passkey, guestData, editGuest, mergeGuest, hasGuestData, explain } from './service.js';
 
 if (window.top !== window.self) {
@@ -25,7 +25,7 @@ function esc(text) {
     .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 }
 function icon(id) {
-  return `<svg class="ico" aria-hidden="true"><use href="./icons.svg?v=campus#${id}"></use></svg>`;
+  return `<svg class="ico" aria-hidden="true"><use href="./icons.svg?v=extras#${id}"></use></svg>`;
 }
 function tile(app) {
   return `<span class="tile ${app.color}">${icon(app.icon)}</span>`;
@@ -91,8 +91,11 @@ function renderPins() {
     `<a class="pin" href="${app.url}">${tile(app)}<span>${app.name}</span></a>`
   ).join('') || '<a class="empty" href="#apps">从应用中心添加常用应用</a>';
 }
-function renderCampus() {
-  $('campus-sites').innerHTML = Object.entries(clients).filter(([,c]) => c.saved).map(([id, c]) => {
+function renderConnected() {
+  const groups = { campus: [], extra: [] };
+  for (const [id, c] of Object.entries(clients)) {
+    if (!c.saved) continue;
+    const group = c.group || 'campus';
     const connected = state.grants.includes(id);
     const count = state.counts?.[id] || 0;
     const progress = id === 'tjsim'
@@ -100,8 +103,10 @@ function renderCampus() {
       : count ? count + ' 项收藏' : c.unit;
     const description = state.user && !connected ? '授权登录' : progress;
     const href = !state.user ? portals[id] : connected ? portals[id] + c.saved : '?connect=' + id;
-    return `<a class="pin" href="${href}" data-campus="${id}">${tile(c)}<span>${c.name.replace(/^同济(大学)?/, '')}<small>${description}</small></span></a>`;
-  }).join('');
+    const label = c.name.replace(/^(同济(大学)?|Hachile )/, '');
+    groups[group].push(`<a class="pin" href="${href}" data-${group}="${id}">${tile(c)}<span>${label}<small>${description}</small></span></a>`);
+  }
+  for (const [group, links] of Object.entries(groups)) $(group + '-sites').innerHTML = links.join('');
 }
 function renderTasks() {
   const done = state.tasks.filter(task => task.done).length;
@@ -199,8 +204,8 @@ function renderConnection() {
   if (!requested) return;
   const app = siteNames[requested];
   const logged = state.user;
-  const scope = requested === 'tjsim' ? '查看、备份、恢复和删除本账号的模拟器云存档。只有你选择备份时才会上传本机进度。'
-    : '同步你在该站的收藏。' + (['team','lost','room','tjfood','relay'].includes(requested) ? '不转移发布记录或管理权限。' : '');
+  const scope = clients[requested].scope || (requested === 'tjsim' ? '查看、备份、恢复和删除本账号的模拟器云存档。只有你选择备份时才会上传本机进度。'
+    : '同步你在该站的收藏。' + (['team','lost','room','tjfood','relay'].includes(requested) ? '不转移发布记录或管理权限。' : ''));
   $('connection').innerHTML = `<h2>${icon('ShieldCheck')}使用 UniGun 登录${app}</h2>
     <p>${logged ? '当前账号为 ' + esc(logged.name) + '。' : ''}允许${app}读取昵称和账号标识，${scope}授权仅在当前会话有效。</p>
     <div class="actions">${logged ? '<button class="primary" data-allow>允许并返回</button>' : loginButtons()}
@@ -219,7 +224,7 @@ function render() {
   }
   renderConnection();
   renderPins();
-  renderCampus();
+  renderConnected();
   renderTasks();
   renderAgenda();
   renderTools();
@@ -352,7 +357,11 @@ document.addEventListener('click', event => {
   } else if (state.user) {
     if ('allow' in data && requested) perform(async () => {
       await api('connect', { site: requested, user: state.user.id });
-      location.replace(portals[requested] + '?unigun=connected');
+      const client = clients[requested];
+      const destination = new URL(portals[requested]);
+      destination.searchParams.set('unigun','connected');
+      if (client.group === 'extra') destination.hash = client.saved;
+      location.replace(destination);
     });
     if (data.revoke) perform(() => save('disconnect', { site: data.revoke }));
     if ('logout' in data || 'everywhere' in data) perform(() => save('logout', { all: 'everywhere' in data }));
