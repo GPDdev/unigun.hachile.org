@@ -14,6 +14,7 @@ export const apps = [
   ['gallery', '画廊', 'Images', 'orange'],
   ['research', '科研成果', 'Microscope', 'green'],
   ['terminal', '终端', 'Terminal', 'purple'],
+  ['os', 'Hachile OS', 'PanelsTopLeft', 'blue'],
   ['mail', 'Hachmail', 'Mail', 'blue'],
   ['tjai', '同济 AI 社群', 'Bot', 'green'],
   ['team', '同济组队广场', 'UsersRound', 'rose'],

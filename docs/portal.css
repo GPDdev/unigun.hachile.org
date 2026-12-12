@@ -142,6 +142,7 @@ footer a,#sync { gap:5px }
 footer a:first-of-type { margin-left:auto }
 .privacy { color:var(--brand); text-decoration:underline; text-underline-offset:3px }
 footer .ico { width:15px }
+@media (max-width:1380px) { footer.shell { padding-bottom:90px } }
 dialog { padding:31px; background:var(--paper); color:var(--ink); width:min(440px,93%); border:none; border-radius:22px; box-shadow:0 22px 70px #071a2240 }
 dialog::backdrop { background:#0c242978; backdrop-filter:blur(4px) }
 dialog h2 { margin-top:16px; font-size:23px }
