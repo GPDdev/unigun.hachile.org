@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; connect-src 'self' https://unigun-api.hachile.org https://events.hachile.org http://localhost:18790">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="UniGun Portal 个人仪表盘。管理 Hachile 常用应用、校园日程、工具收藏、待办和站点授权。">
+  <title>UniGun Portal</title>
+  <link rel="canonical" href="https://unigun.hachile.org/">
+  <link rel="icon" href="./brand.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./portal.css">
+  <link rel="preload" href="./valley.webp" as="image">
+  <script src="./theme.js"></script>
+  <script type="module" src="./portal.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell bar">
+      <a class="brand" href="#home"><img src="./brand.svg" width="37" height="37" alt=""><span>UniGun <b>Portal</b></span></a>
+      <nav aria-label="主导航">
+        <a href="#home"><i data-icon="PanelsTopLeft"></i>工作台</a>
+        <a href="#apps"><i data-icon="LayoutGrid"></i>应用中心</a>
+        <a href="#account"><i data-icon="ShieldCheck"></i>账号与安全</a>
+      </nav>
+      <div class="userbar">
+        <button class="icon-button" id="theme" aria-label="切换深浅色"></button>
+        <button class="primary" id="account-button"><i data-icon="UserRound"></i>登录</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <section id="connection" class="panel callout" hidden></section>
+    <aside id="notice" role="status" hidden></aside>
+    <div id="home">
+      <section class="hero">
+        <img src="./valley.webp" alt="" fetchpriority="high">
+        <div class="greeting">
+          <h1 id="hello">你好</h1>
+          <p class="datetime"><span><i data-icon="CalendarDays"></i><time id="date"></time></span><span><i data-icon="Clock3"></i><time id="clock"></time></span></p>
+        </div>
+      </section>
+      <div class="layout">
+        <div class="column">
+          <section class="panel shortcuts">
+            <header class="panel-head">
+              <h2><i data-icon="LayoutGrid"></i>常用应用</h2>
+              <button id="edit-pins" class="secondary"><i data-icon="Settings2"></i>管理</button>
+            </header>
+            <div id="pins" class="pins"></div>
+          </section>
+          <section class="panel calendar">
+            <header class="panel-head">
+              <h2><i data-icon="CalendarDays"></i>校园日程</h2>
+              <a class="secondary" data-site="events" href="https://events.hachile.org/">打开日历<i data-icon="ArrowUpRight"></i></a>
+            </header>
+            <div class="filters" id="agenda-tabs" role="group" aria-label="日程范围">
+              <button data-filter="next" aria-pressed="true">近期活动</button>
+              <button data-filter="saved" aria-pressed="false">我的收藏</button>
+            </div>
+            <div id="agenda" class="items" aria-live="polite"></div>
+          </section>
+        </div>
+        <div class="column">
+          <section class="panel todo">
+            <header class="panel-head">
+              <h2><i data-icon="ListChecks"></i>我的待办</h2>
+              <span id="task-count"></span>
+            </header>
+            <form id="add-task">
+              <input id="task" placeholder="添加一项待办" aria-label="新待办" required maxlength="100" autocomplete="off">
+              <button class="icon-button" aria-label="添加待办"><i data-icon="Plus"></i></button>
+            </form>
+            <div id="tasks" aria-live="polite"></div>
+          </section>
+          <section class="panel toolbox">
+            <header class="panel-head">
+              <h2><i data-icon="Wrench"></i>工具箱</h2>
+              <a class="secondary" data-site="tools" href="https://tools.hachile.org/">全部工具<i data-icon="ArrowUpRight"></i></a>
+            </header>
+            <div id="tool-tabs" class="filters" role="group" aria-label="工具范围">
+              <button data-filter="main" aria-pressed="true">精选工具</button>
+              <button data-filter="saved" aria-pressed="false">我的收藏</button>
+            </div>
+            <div id="tool-list" class="items" aria-live="polite"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+    <section id="apps" hidden>
+      <div class="page-title"><h1>应用中心</h1>
+        <label class="search"><i data-icon="Search"></i><input id="query" type="search" aria-label="搜索应用" placeholder="搜索应用或域名"></label>
+      </div>
+      <p class="hint" id="pin-tip"></p>
+      <div id="catalog" class="catalog"></div>
+    </section>
+    <section id="account" hidden>
+      <div class="page-title"><h1>账号与安全</h1></div>
+      <div id="settings"></div>
+    </section>
+  </main>
+  <footer class="shell"><span>UniGun Portal</span><span id="sync"></span><a href="https://status.hachile.org/">站群状态<i data-icon="ArrowUpRight"></i></a></footer>
+  <dialog id="modal" aria-labelledby="modal-title">
+    <button class="icon-button close" aria-label="关闭"><i data-icon="X"></i></button>
+    <div id="modal-body"></div>
+    <p id="modal-error" role="alert" hidden></p>
+  </dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <noscript>请启用 JavaScript 使用 UniGun Portal。</noscript>
+</body>
+</html>

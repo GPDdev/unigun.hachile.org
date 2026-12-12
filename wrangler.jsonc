@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "unigun-portal",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-25",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "unigun-api.hachile.org", "custom_domain": true }],
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "unigun-portal",
+    "database_id": "bbde9d2b-72be-4d86-9fdd-61ca13d0fdd3",
+    "migrations_dir": "worker/migrations"
+  }],
+  "ratelimits": [
+    { "name": "AUTH_LIMIT", "namespace_id": "7131241", "simple": { "limit": 30, "period": 60 } },
+    { "name": "WRITE_LIMIT", "namespace_id": "7131242", "simple": { "limit": 120, "period": 60 } }
+  ],
+  "triggers": { "crons": ["23 19 * * *"] }
+}
