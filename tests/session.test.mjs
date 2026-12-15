@@ -62,7 +62,7 @@ test('exact origins only, no ambient access to private data', async t => {
 test('connected app grants are independent and the dashboard only gets counts for these apps', async t => {
   const call = await fixture(t);
   const ids = { team:'vision', opp:'nus', club:'123456', lost:crypto.randomUUID(),
-    room:'north-101', tjfood:'pork-chop', relay:'first-paper',
+    room:'north-101', tjfood:'pork-chop', relay:'first-paper', muscle:'venue-sp-track',
     vote:crypto.randomUUID(), ideas:'meet', bench:'gpt-6.3-astra' };
   for (const [site,item] of Object.entries(ids)) {
     const request = { site,user:'alice',items:[item],saved:true };
@@ -85,8 +85,8 @@ test('connected app grants are independent and the dashboard only gets counts fo
 
 test('app-specific bookmark formats and permissions also apply with multiple active grants', async t => {
   const call = await fixture(t);
-  const good = { vote:crypto.randomUUID(), ideas:'atlas', bench:'claude-fable-5.2' };
-  const bad = { vote:'not-a-poll', ideas:'private data', bench:'version..2' };
+  const good = { vote:crypto.randomUUID(), ideas:'atlas', bench:'claude-fable-5.2', muscle:'tip-wall' };
+  const bad = { vote:'not-a-poll', ideas:'private data', bench:'version..2', muscle:'profile-42' };
   for (const site of Object.keys(good)) {
     assert.equal((await call('portal','connect',{user:'alice',site})).status,200);
   }

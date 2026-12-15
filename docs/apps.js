@@ -1,4 +1,4 @@
-import { clients, clientOrigins } from './clients.js?v=extras';
+import { clients, clientOrigins } from './clients.js?v=muscle';
 
 export const local = globalThis.location?.hostname === 'localhost' && location.port === '18787';
 export const portals = Object.fromEntries(Object.entries(clientOrigins(local)).map(([id,url]) => [id,url+'/']));
@@ -6,7 +6,7 @@ export const portals = Object.fromEntries(Object.entries(clientOrigins(local)).m
 export const defaults = ['events', 'tools', 'tjwild', 'ghc'];
 
 // Keep the student directory independent of the wider Hachile site list.
-const connected = ['team','opp','club','lost','room','tjfood','relay','tjsim','vote','ideas','bench'];
+const connected = ['team','opp','club','lost','room','tjfood','relay','muscle','tjsim','vote','ideas','bench'];
 export const apps = [
   ['events', '活动日历', 'CalendarDays', 'blue'],
   ['tools', '常用工具', 'Wrench', 'orange'],

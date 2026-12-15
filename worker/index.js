@@ -39,6 +39,7 @@ function validBookmark(site, item) {
   if (site === 'events') return /^[ec]:[a-zA-Z0-9_-]{1,100}$/.test(item);
   if (site === 'vote') return /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(item);
   if (site === 'ideas') return /^[a-z][a-z0-9-]{0,99}$/.test(item);
+  if (site === 'muscle') return /^(venue|course|tip)-[a-z0-9-]{1,60}$/.test(item);
   if (site === 'bench') return /^[a-z0-9][a-z0-9_-]*(?:\.[a-z0-9_-]+)*$/.test(item) && item.length <= 100;
   if (site !== 'tools') return /^[A-Za-z0-9][A-Za-z0-9_:-]{0,99}$/.test(item);
   return item.length <= 512 && /^https?:\/\/[^\s]+$/.test(item) && URL.canParse(item);

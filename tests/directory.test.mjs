@@ -5,10 +5,10 @@ import { apps, defaults, portals, visiblePins, isStudentTool } from '../docs/app
 
 test('the directory offers public student apps, with no unrelated site shortcuts', () => {
   const expected = ['events','tools','team','opp','club','lost','room','tjfood','relay',
-    'tjsim','vote','ideas','bench','tjwild','ghc','tj'];
+    'muscle','tjsim','vote','ideas','bench','tjwild','ghc','tj'];
   assert.deepEqual(apps.map(a => a.key), expected);
   assert.deepEqual(defaults, ['events','tools','tjwild','ghc']);
-  assert.deepEqual(Object.keys(portals), expected.slice(0,13));
+  assert.deepEqual(Object.keys(portals), expected.slice(0,14));
   for (const app of apps) assert.equal(app.url, 'https://' + app.key + '.hachile.org/');
   const markup = readFileSync('docs/index.html','utf8');
   assert.doesNotMatch(markup,/status\.hachile\.org|站群状态/);

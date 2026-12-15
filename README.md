@@ -9,7 +9,7 @@
 
 [打开 UniGun Portal](https://unigun.hachile.org/)　[活动日历](https://events.hachile.org/)　[常用工具](https://tools.hachile.org/)
 
-UniGun 是面向同济同学的校园工作台。可以查活动、找队友、选自习地点、记待办，分别授权 12 个站点同步收藏，也可以手动备份同济大学模拟器的存档。
+UniGun 是面向同济同学的校园工作台。可以查活动、找队友、选自习地点、记待办，分别授权 13 个站点同步收藏，也可以手动备份同济大学模拟器的存档。
 
 [使用场景](#使用场景) / [账号与隐私](#账号与隐私) / [本地开发](#本地开发) / [接口与接入](#接口与接入) / [部署](#部署) / [参与维护](#参与维护) / [许可证](#许可证)
 
@@ -20,6 +20,7 @@ UniGun 是面向同济同学的校园工作台。可以查活动、找队友、�
 | 打开常用站点 | 默认显示活动日历、常用工具、同济野史和国豪书院。到「应用中心」点击星标，最多固定 8 个应用 |
 | 记录待办 | 在工作台添加、勾选或移除任务，最多保留 100 条 |
 | 回顾收藏 | 在「校园日程」或「工具箱」切到「我的收藏」，可直接打开对应内容 |
+| 查看健身收藏 | 在「同济校园」授权[同济健身网](https://muscle.hachile.org/#saved)，跨设备查看已收藏的运动场馆、体育课程指南和健身技巧。仅同步条目编号 |
 | 收藏投票、创意和模型 | 从「投票、创意与评测」分别授权 [Vote](https://vote.hachile.org/#mine)、[Ideas](https://ideas.hachile.org/#saved) 和 [Bench](https://bench.hachile.org/#stars)。工作台显示各站的收藏数，点击可返回原站查看 |
 | 同步校园收藏 | 从工作台进入[组队广场](https://team.hachile.org/)、[机会站](https://opp.hachile.org/)、[社团志](https://club.hachile.org/)、[失物招领](https://lost.hachile.org/)、[空教室](https://room.hachile.org/)、[饭团](https://tjfood.hachile.org/)或[接力](https://relay.hachile.org/)，核对站点后点「允许并返回」。授权后工作台显示各站收藏数 |
 | 换设备继续游戏 | 在[同济大学模拟器](https://tjsim.hachile.org/#cloud)标题页选择 UniGun，在原设备手动备份，再在新设备恢复 |
@@ -52,6 +53,8 @@ npm run dev
 ```
 
 打开 http://localhost:18787/ 。联调时按 [clients.js](docs/clients.js) 中的端口启动对应站点。`events`、`tools`、`team`、`opp`、`club`、`lost`、`room`、`tjfood`、`relay`、`tjsim` 依次使用 18790 到 18799。`vote`、`ideas` 和 `bench` 分别使用 18800、18801 和 18802。静态服务器需要为 `.mjs` 和 `.js` 返回 JavaScript 类型。各站统一使用 `localhost` 主机名。
+
+同济健身网使用 `http://localhost:18803/`，从其仓库的 `docs/` 目录启动静态服务器。
 
 `docs/` 是 Pages 发布目录。`npm run build` 更新浏览器端通行密钥模块、图标和第三方许可。`docs/directory.json` 包含公开条目的离线快照，日历优先显示最新的公开数据。需要更新快照时，将另两个仓库放在同级目录，运行 `node scripts/build.mjs --catalog`。
 
