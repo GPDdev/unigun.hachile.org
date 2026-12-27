@@ -1,5 +1,5 @@
-import { apps, defaults, portals, visiblePins, isStudentTool } from './apps.js?v=muscle';
-import { clients } from './clients.js?v=muscle';
+import { apps, defaults, portals, visiblePins, isStudentTool } from './apps.js?v=ai1';
+import { clients } from './clients.js?v=ai1';
 import { api, passkey, guestData, editGuest, mergeGuest, hasGuestData, explain } from './service.js?v=students';
 
 if (window.top !== window.self) {
@@ -25,7 +25,7 @@ function esc(text) {
     .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 }
 function icon(id) {
-  return `<svg class="ico" aria-hidden="true"><use href="./icons.svg?v=muscle#${id}"></use></svg>`;
+  return `<svg class="ico" aria-hidden="true"><use href="./icons.svg?v=ai1#${id}"></use></svg>`;
 }
 function tile(app) {
   return `<span class="tile ${app.color}">${icon(app.icon)}</span>`;

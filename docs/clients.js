@@ -11,6 +11,8 @@ export const clients = {
   relay: {name:'同济接力', port:18798, icon:'BookMarked', color:'green', saved:'#saved', unit:'文章收藏'},
   muscle: {name:'同济健身网', port:18803, icon:'Dumbbell', color:'green', saved:'#saved', unit:'健身收藏',
     scope:'同步你收藏的运动场馆、体育课程指南和健身技巧的编号。'},
+  ai: {name:'AI 学习指南', port:18804, icon:'Bot', color:'blue', saved:'#saved', unit:'学习资料',
+    scope:'同步收藏的学习资料编号。学习进度和搜索内容保存在本机。'},
   tjsim: {name:'同济大学模拟器', port:18799, icon:'Gamepad2', color:'purple', saved:'#cloud'},
   vote: {name:'Hachile Vote', group:'extra', port:18800, icon:'Vote', color:'purple', saved:'#mine', unit:'投票收藏',
     scope:'同步你主动收藏的投票链接。持有链接的人可以访问投票。选票、历史和管理凭据不会同步。'},
