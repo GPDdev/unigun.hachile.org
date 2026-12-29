@@ -1,4 +1,4 @@
-import { clients, clientOrigins } from './clients.js?v=ai1';
+import { clients, clientOrigins } from './clients.js?v=forum1';
 
 export const local = globalThis.location?.hostname === 'localhost' && location.port === '18787';
 export const portals = Object.fromEntries(Object.entries(clientOrigins(local)).map(([id,url]) => [id,url+'/']));

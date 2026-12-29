@@ -1,5 +1,5 @@
-import { apps, defaults, portals, visiblePins, isStudentTool } from './apps.js?v=ai1';
-import { clients } from './clients.js?v=ai1';
+import { apps, defaults, portals, visiblePins, isStudentTool } from './apps.js?v=forum1';
+import { clients } from './clients.js?v=forum1';
 import { api, passkey, guestData, editGuest, mergeGuest, hasGuestData, explain } from './service.js?v=students';
 
 if (window.top !== window.self) {
@@ -175,7 +175,7 @@ function renderAccount() {
   }
   const links = Object.entries(siteNames).map(([key, title]) => {
     const granted = state.grants.includes(key);
-    const scope = key === 'tjsim' ? '手动备份和恢复存档' : '同步收藏';
+    const scope = key === 'forum' ? '仅验证论坛身份' : key === 'tjsim' ? '手动备份和恢复存档' : '同步收藏';
     return `<div class="row"><div><strong>${title}</strong><p>${granted ? '已授权' : '未授权'}，${scope}</p></div>
        ${granted ? `<button class="quiet" data-revoke="${key}">取消授权</button>` : `<a class="quiet" href="?connect=${key}">授权登录</a>`}</div>`;
   }).join('');
@@ -184,7 +184,7 @@ function renderAccount() {
       <form class="field" id="rename"><input required maxlength="24" aria-label="昵称" name="name" value="${esc(state.user.name)}"><button class="primary">保存昵称</button></form>
     </section>
     <section class="panel"><h2>${icon('Link2')}站点登录授权</h2>
-      <p>授权站点可以读取昵称和账号标识，只能管理各自的收藏或存档。取消授权会退出对应站点，账号数据仍会保留。</p>${links}</section>
+      <p>授权站点可以读取昵称和账号标识。各站点只能使用下方列出的功能。取消授权会退出对应站点，已保存的数据仍会保留。</p>${links}</section>
     ${hasGuestData() ? '<section class="panel"><h2>本机数据</h2><p>把访客待办和收藏合并到此账号。如果还未设置常用应用，也会导入本机的排列。成功后清空本机访客副本。</p><button class="quiet" data-import>导入访客数据</button></section>' : ''}
     </div>
     <div class="settings-stack">

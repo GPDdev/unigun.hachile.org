@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readdirSync, readFileSync } from 'node:fs';
 import worker from '../worker/index.js';
+import { redeemForumTicket } from '../worker/forum.js';
 import { hash, now, sites, token } from '../worker/common.js';
 
 async function fixture(t) {
@@ -35,7 +36,7 @@ async function fixture(t) {
     sql.prepare('INSERT INTO sessions VALUES(?,?,?,?)')
       .run(await hash(value), device === 'tablet' ? 'alice' : device, now(), now() + 3600);
   }
-  return async (site, path, data = {}, device = 'alice', extra = {}) => {
+  const call = async (site, path, data = {}, device = 'alice', extra = {}) => {
     const headers = { origin: sites(false)[site] ?? site, 'content-type': 'application/json',
       cookie: '__Host-ug-session=' + secrets[device], ...extra };
     const req = new Request('https://unigun-api.hachile.org/api/' + path, {
@@ -44,7 +45,64 @@ async function fixture(t) {
     const res = await worker.fetch(req, env);
     return { status: res.status, body: await res.json(), headers: res.headers };
   };
+  call.sql = sql;
+  call.redeem = async ticket => {
+    const res = await redeemForumTicket(new Request('https://unigun-api.hachile.org/api/forum/redeem', {
+      method: 'POST', headers: {'content-type':'application/json'}, body: JSON.stringify({ticket})
+    }), DB);
+    return { status: res.status, body: await res.json() };
+  };
+  return call;
 }
+
+test('forum authorization permits only an identity check with a single-use server ticket', async t => {
+  const call = await fixture(t);
+  const login = { site:'forum', user:'alice' };
+  assert.equal(sites(true).forum,'http://localhost:18805');
+  assert.equal(sites(false).forum,'https://forum.hachile.org');
+  assert.deepEqual((await call('forum','session')).body,{user:null});
+  assert.equal((await call('forum','forum/ticket',login,'none')).status,401);
+  assert.equal((await call('forum','forum/ticket',login)).status,403);
+  assert.equal((await call('portal','connect',login)).status,200);
+  assert.equal((await call('forum','forum/ticket',login,'tablet')).status,403);
+  assert.equal((await call('forum','forum/ticket',login,'bob')).status,409);
+  assert.equal((await call('portal','forum/ticket',login)).status,403);
+  assert.equal((await call('forum','favorites',{...login,items:['a'],saved:true})).status,403);
+  assert.equal((await call('forum','task',login)).status,403);
+  assert.equal((await call('forum','save',login)).status,403);
+  const who = { user:{id:'alice', name:'Alice'} };
+  assert.deepEqual((await call('forum','session')).body,who);
+  const {body,headers} = await call('forum','forum/ticket',login);
+  assert.match(body.ticket,/^[A-Za-z0-9_-]{43}$/);
+  assert.equal(headers.get('cache-control'),'no-store');
+  assert.equal(headers.get('set-cookie'),null);
+  assert.equal((await call('forum','forum/redeem',body)).status,404);
+  assert.equal((await call.redeem('not-a-ticket')).status,401);
+  const results = await Promise.all([call.redeem(body.ticket),call.redeem(body.ticket)]);
+  assert.deepEqual(results.map(r => r.status).sort(),[200,401]);
+  assert.deepEqual(results.find(r => r.status===200).body,who);
+});
+
+test('forum tickets expire and do not survive revocation or logout', async t => {
+  const call = await fixture(t);
+  const login = { site:'forum', user:'alice' };
+  const issue = async () => (await call('forum','forum/ticket',login)).body.ticket;
+  await call('portal','connect',login);
+  const expired = await issue();
+  const row = call.sql.prepare('SELECT hash, expires FROM forum_tickets').get();
+  assert.equal(row.hash, await hash(expired));
+  assert.ok(row.expires <= now() + 60 && row.expires > now());
+  call.sql.exec('UPDATE forum_tickets SET expires=0');
+  assert.equal((await call.redeem(expired)).status,401);
+  const revoked = await issue();
+  await call('portal','disconnect',login);
+  await call('portal','connect',login);
+  assert.equal((await call.redeem(revoked)).status,401);
+  const logout = await issue();
+  await call('portal','logout',login);
+  assert.equal((await call.redeem(logout)).status,401);
+  assert.equal(call.sql.prepare('SELECT COUNT(*) AS n FROM forum_tickets').get().n,0);
+});
 
 test('exact origins only, no ambient access to private data', async t => {
   const call = await fixture(t);

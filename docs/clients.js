@@ -19,7 +19,9 @@ export const clients = {
   ideas: {name:'Hachile Ideas', group:'extra', port:18801, icon:'Lightbulb', color:'orange', saved:'#saved', unit:'创意收藏',
     scope:'同步你收藏的创意。支持票、投稿和合作申请不会同步。'},
   bench: {name:'Hachile Bench', group:'extra', port:18802, icon:'ChartNoAxesColumn', color:'blue', saved:'#stars', unit:'模型收藏',
-    scope:'同步你收藏的模型。自测答案和评测记录只保存在本机。'}
+    scope:'同步你收藏的模型。自测答案和评测记录只保存在本机。'},
+  forum: {name:'Hachile Forum', port:18805,
+    scope:'用于核验发帖、回复和点赞时的身份。论坛独立保存讨论内容，撤销授权不会删除已发布的内容。'}
 };
 
 export function clientOrigins(local) {

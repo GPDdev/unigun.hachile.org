@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "unigun-portal",
-  "main": "worker/index.js",
+  "main": "worker/entry.js",
   "compatibility_date": "2026-11-25",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,

@@ -25,6 +25,7 @@ UniGun 是面向同济同学的校园工作台。可以查活动、找队友、�
 | 收藏投票、创意和模型 | 从「投票、创意与评测」分别授权 [Vote](https://vote.hachile.org/#mine)、[Ideas](https://ideas.hachile.org/#saved) 和 [Bench](https://bench.hachile.org/#stars)。工作台显示各站的收藏数，点击可返回原站查看 |
 | 同步校园收藏 | 从工作台进入[组队广场](https://team.hachile.org/)、[机会站](https://opp.hachile.org/)、[社团志](https://club.hachile.org/)、[失物招领](https://lost.hachile.org/)、[空教室](https://room.hachile.org/)、[饭团](https://tjfood.hachile.org/)或[接力](https://relay.hachile.org/)，核对站点后点「允许并返回」。授权后工作台显示各站收藏数 |
 | 换设备继续游戏 | 在[同济大学模拟器](https://tjsim.hachile.org/#cloud)标题页选择 UniGun，在原设备手动备份，再在新设备恢复 |
+| 用同一个身份参与讨论 | 在 [Hachile Forum](https://forum.hachile.org/) 选择 UniGun 登录，在工作台核对账号后点「允许并返回」。论坛只获得身份验证权限 |
 | 管理授权 | 在「账号与安全」取消某站授权、退出当前会话或退出所有设备 |
 
 页面右下角的 Hachi 站点助手可解答账号创建和收藏同步问题。助手由站点目录提供，嵌入脚本只向助手发送页面语言、路径和空片段，不发送账号、待办、收藏或查询参数。站点助手的对话记录独立于 UniGun 账号。详见[数据说明](https://site.hachile.org/terms/#privacy)。
@@ -38,6 +39,8 @@ UniGun 是面向同济同学的校园工作台。可以查活动、找队友、�
 5. 删除账号需要再次验证通行密钥。服务端删除账号、已登记的公钥、会话、授权及个人数据。各浏览器的本机访客数据和设备密码管理器中的凭证需自行清理。
 
 Vote 仅同步主动收藏的投票编号，持有编号的人可以打开投票。投票选择、访问历史和管理权限不随收藏同步。Ideas 的收藏独立于支持票、投稿和合作申请。Bench 只同步模型编号，自测记录留在浏览器中。
+
+论坛只读取昵称和账号 ID，用于核验发帖、回复和点赞的身份。它无法读写 UniGun 中的收藏、存档或待办。撤销授权或退出会话即会使未使用的论坛票据失效，论坛独立保存的内容不会随之删除。论坛入口保留在「账号与安全」的授权列表，校园应用目录保持原有范围。
 
 账号服务使用 Cloudflare Workers 和 D1。服务端记录凭证公钥、会话摘要、昵称、收藏和待办等数据，不接收设备 PIN 或生物特征。会话 Cookie 仅发给账号接口域名，有效期为 30 天。每天清理过期会话和验证请求。
 
@@ -57,6 +60,8 @@ npm run dev
 
 AI 学习指南使用 `http://localhost:18804/`。同济健身网使用 `http://localhost:18803/`，从其仓库的 `docs/` 目录启动静态服务器。
 
+论坛前端使用 `http://localhost:18805/`。同时运行 UniGun 与论坛的本地 Worker，论坛通过服务绑定调用下方的票据兑换接口。
+
 `docs/` 是 Pages 发布目录。`npm run build` 更新浏览器端通行密钥模块、图标和第三方许可。`docs/directory.json` 包含公开条目的离线快照，日历优先显示最新的公开数据。需要更新快照时，将另两个仓库放在同级目录，运行 `node scripts/build.mjs --catalog`。
 
 ## 接口与接入
@@ -66,11 +71,16 @@ AI 学习指南使用 `http://localhost:18804/`。同济健身网使用 `http://
 | 路径 | 功能 |
 | --- | --- |
 | `session` | 返回当前站点可见的数据，未授权时只返回 `{"user":null}` |
+| `forum/ticket` | 仅供已授权的论坛来源调用，提交 `{user: user.id}`，返回 60 秒内有效的单次票据 `{ticket}` |
 | `auth/start`、`auth/finish` | 在 Portal 发起并完成通行密钥注册、登录、增加密钥或删除账号 |
 | `connect`、`disconnect` | 在 Portal 授权或撤销站点。接入站点只能撤销自己的授权 |
 | `favorites` | 添加或移除本账号指定站点的收藏 |
 | `save` | 模拟器读取、写入或清除本账号的存档。写入和清除需提供上次读取的版本，冲突时返回 409，单份存档上限为 192 KiB |
 | `profile`、`pins`、`task`、`logout` | 在 Portal 修改昵称、管理应用和待办、退出会话 |
+
+论坛从 `/?connect=forum` 进入授权页。授权后返回论坛根路径，查询参数为 `?unigun=connected`，不携带身份信息。每次需认证的操作单独取票，直接交给论坛后端。票据不写入链接、日志或浏览器存储。
+
+论坛 Worker 的 `UNIGUN` 服务绑定指向 `unigun-portal` 的 `ForumLogin` 命名入口。该入口接受 JSON POST `/api/forum/redeem`，请求体为 `{ticket}`，有效时返回 `{user:{id,name}}`，无效或过期时返回 401。此接口未向公网开放。D1 只存票据摘要，兑换时原子删除，并复核会话及授权。
 
 新接入需在 `docs/clients.js` 登记站点、来源端口和授权提示，通过 D1 迁移向 `connected_sites` 添加站点标识，并核对 `worker/access.js` 的访问范围和 `worker/index.js` 的输入校验。校园站与 Vote、Ideas、Bench 使用 [共用客户端](scripts/unigun.js)，在端口表添加站点后将脚本复制到新站的发布目录。仅在应用目录里放置链接不会获得账号权限。
 

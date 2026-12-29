@@ -3,12 +3,13 @@ import { checkSession, clean, cookies, now, requireThat, sessionFor, sites } fro
 
 import { authorized, isApp } from './access.js';
 import { simulator } from './simulator.js';
+import { issueForumTicket } from './forum.js';
 
 async function snapshot(ctx) {
   if (!await authorized(ctx)) return { user: null };
   const { db, session, site } = ctx;
   const user = { id: session.id, name: session.name };
-  if (site === 'tjsim') return {user};
+  if (site === 'tjsim' || site === 'forum') return {user};
   if (isApp(site)) {
     const { results } = await db.prepare('SELECT item FROM favorites WHERE user_id=? AND site=? ORDER BY created DESC')
       .bind(user.id, site).all();
@@ -49,7 +50,7 @@ function validBookmark(site, item) {
 async function saveFavorites(ctx, body) {
   const { db, session, site } = ctx;
   const app = body.site;
-  requireThat(isApp(app) && app !== 'tjsim' && (site === app ||
+  requireThat(isApp(app) && app !== 'tjsim' && app !== 'forum' && (site === app ||
     (site === 'portal' && ['events','tools'].includes(app))), 403, 'forbidden');
   const items = body.items;
   requireThat(Array.isArray(items) && items.length > 0 && items.length <= 600 &&
@@ -156,12 +157,14 @@ async function api(request, env, path) {
       const { success } = await limiter.limit({ key: request.headers.get('CF-Connecting-IP') || 'local' });
       requireThat(success, 429, 'rate_limited');
     }
+    requireThat(path !== '/forum/redeem', 404, 'not_found');
     const body = await readBody(request, site === 'tjsim' && path === '/save' ? 204800 : 65536);
     const jar = cookies(request, headers, local);
     const session = await sessionFor(env.DB, jar);
     const ctx = { db: env.DB, jar, session, origin, site };
     if (isAuth) return Response.json(await authenticate(ctx, body, path), { headers });
     if (path === '/session') return Response.json(await snapshot(ctx), { headers });
+    if (path === '/forum/ticket') return Response.json(await issueForumTicket(ctx, body), { headers });
     if (path === '/save') return Response.json(await simulator(ctx,body), { headers });
     await edit(ctx, path, body);
     return Response.json({ ok: true }, { headers });
@@ -179,6 +182,7 @@ export default {
   },
   async scheduled(event, env) {
     await env.DB.batch([
+      env.DB.prepare('DELETE FROM forum_tickets WHERE expires<=?').bind(now()),
       env.DB.prepare('DELETE FROM challenges WHERE expires<=?').bind(now()),
       env.DB.prepare('DELETE FROM sessions WHERE expires<=?').bind(now())
     ]);
